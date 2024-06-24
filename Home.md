@@ -180,3 +180,63 @@ ShopMate simplifies your shopping experience by keeping all your lists organised
         * Update the property memberedLists in the database for the friend user.
 
 ## Mongoose - Models
+* User:
+  * firstName
+    * String
+    * Required
+    * Trim
+  * lastName
+    * String
+    * Required
+    * Trim
+  * username
+    * String
+    * Unique 
+    * Required
+    * Trim
+  * email
+    * String
+    * Required
+    * Unique
+    * Must match the pattern: /.+@.+\..+/
+  * password
+    * String
+    * Required
+    * 8 characters minimum
+  * ownedLists
+    * Array of _id values referencing the List model
+  * memberedLists
+    * Array of _id values referencing the List model
+  * Pre hook ‘save’: use bcrypt hash the password before daving to database
+  * Method ‘isCorrectPassword’: compare and validate password for logging in
+  * timestamps: true
+
+* List
+  * name
+    * String
+    * Required
+    * Trim
+  * description
+    * String
+    * Trim
+  * owner
+    * String
+    * Trim
+  * members
+    * Array of String (username)
+  * items
+    * Array of objects
+      * name
+        * String
+        * Required
+        * Trim
+      * description
+        * String
+        * Trim
+      * addedBy
+        * String
+        * Trim
+      * boughtBy
+        * String
+        * Trim
+  * timestamps: true
