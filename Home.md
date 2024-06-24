@@ -104,4 +104,79 @@ ShopMate simplifies your shopping experience by keeping all your lists organised
 * typeDefs.js: define the type User, List, Item, Auth, Query and Mutation.
 
 * resolvers.js:
+  * Query:
+    * me: get information of the logged in user
+      * Parameter: context
+      * Return: user in the database by the user ID
+      * Action: check if there is a user in context, then get information of that user in the database by user ID from the context and return the user.
+
+    * userByEmail: 
+      * Parameter: email
+      * Return: user in the database by the email address.
+      * Action: find the user in the database by the email address.
+    * list: 
+      * Parameter: listId 
+      * Return: the list in the database by the list ID.
+      * Action: find the list in the database by the listId.
+  * Mutation:
+    * login: do the login task
+      * Parameters: email, password
+      * Return: {token, user}
+      * Action: 
+        * Use email to check if there is a user in the database, if not, throw error “No user with this email”
+        * Check if the password is correct, if not, throw the error “Wrong password”
+        * Create a token by signToken function.
+    * createUser: 
+      * Parameter: {firstName, lastName, username, email, password}
+      * Return: { token, user }
+      * Action: 
+        * create a new user with the information from the parameter.
+        * Create a token by signToken function.
+    * addList:
+      * Parameter: { name, description }, context
+      * Return: list
+      * Action:
+        * Check if there is a logged in user in context, if not, return nothing
+        * Get username from the context.
+        * Create a list with information from parameters and the list owner is the user in context.
+        * Update the listId to the owner.
+    * editList:
+      * Parameters: { listId, name, description }, context
+      * Return: list
+      * Action: 
+        * Check if there is a logged in user in context, if not, return nothing
+        * Check if name exist and description not exist
+        * FindOneAndUpdate the list with the name
+        * Check if name not exist and description exist
+        * FindOneAndUpdate the list with the description
+    * deleteList:
+      * Parameters: { listId }, context
+      * Return: list
+      * Action:
+        * Check if there is a logged in user in context, if not, return nothing
+        * Check if the current logged-in user owns the list, if not, throw error “not permission to delete the list”
+        * Delete the list, if not, throw the error “list not found”
+        * Update the ownedLists and memberedLists in the database for the logged-in user.
+    * duplicateList: create a new list from the information of a list, remove boughtBy for all items
+      * Parameter: { listId }, context
+      * Return: list
+      * Action:
+        * Check if there is a logged in user in context, if not, return nothing
+        * Check if the listId exist in the database, if not, throw error “list not found”
+        * Get all information of the list with listId
+        * Remove boughtBy of items
+        * Make new list name by add suffix “- Copy”
+        * Make new property owner and members by the current logged-in user’s username
+        * Create the new list with above information
+        * Update the ownedLists and memberedLists in the database for the logged-in user.
+    * shareListWithFriend: 
+      * Parameters: { listId, friendUsername }, context
+      * Return: list
+      * Action:
+        * Check if there is a logged-in user in context, if not, return nothing
+        * Check if the listId exist in the database, if not, throw error “list not found”
+        * Check if the friend exist in the database, if not, throw error “friend not found”
+        * Update the property members by adding friend’s username for the list
+        * Update the property memberedLists in the database for the friend user.
+
 ## Mongoose - Models
